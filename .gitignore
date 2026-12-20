@@ -1,29 +1,32 @@
-# Logs
-logs
+# Dependencies and generated output
+node_modules/
+dist/
+.vite/
+coverage/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Local deployment data and credentials
+.vercel/
+.npmrc
+.yarnrc.yml
 *.local
-
-# Environment
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.ppk
+id_rsa
+id_ed25519
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
+# Local work and archives
+*.zip
+/backups/
+/.private/
+/.codex/
+*.bak
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+Thumbs.db

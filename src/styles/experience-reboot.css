@@ -1,0 +1,257 @@
+.experience-chapter.experience-reboot-chapter {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  overflow: clip;
+  padding: clamp(300px, 27vw, 518px) 0 clamp(80px, 9vw, 120px);
+  color: #fff1d0;
+  background-color: #101f7c;
+  /* Keep the original paper texture, but remove one full-section glow layer. */
+  background-image:
+    radial-gradient(ellipse at 76% 44%, rgba(58, 91, 191, 0.18), transparent 46%),
+    url('../assets/navy-paper-texture.png');
+  background-repeat: no-repeat, repeat;
+  background-position: center, left top;
+  background-size: auto, 987px 96px;
+}
+
+.experience-reboot-chapter::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  /* Sparse static stars: fewer paint layers and no per-star animation. */
+  background-image:
+    radial-gradient(circle, rgba(255, 244, 214, 0.88) 1px, transparent 1.9px),
+    radial-gradient(circle, rgba(176, 205, 255, 0.62) 0.8px, transparent 1.7px);
+  background-size: 151px 163px, 227px 211px;
+  background-position: 17px 23px, 83px 57px;
+  opacity: 0.58;
+  content: '';
+}
+
+.experience-reboot-chapter::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 15, 75, 0.015), rgba(4, 12, 58, 0.13));
+  content: '';
+}
+
+
+.work-dawn {
+  position: absolute; z-index: 1; left: 0;
+  width: 100%; top: clamp(84px, 7.7vw, 155px);
+  overflow: visible; pointer-events: none;
+}
+.work-comet { offset-path: url(#work-trail); offset-anchor: 0 0; }
+@media (max-width: 760px) {
+  .work-dawn { top: 64px; left: -34%; width: 168%; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-comet { offset-distance: 60%; }
+}
+.experience-curve-surface {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: min(29vw, 557px);
+  min-height: 250px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.experience-curve-outline {
+  stroke: #2473ee;
+  stroke-width: 1.8;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.96;
+}
+
+.experience-reboot-inner {
+  position: relative;
+  z-index: 3;
+  width: min(100% - (var(--gutter, 6vw) * 2), 1320px);
+  margin: 0 auto;
+}
+
+/* A single moving strip, with a shared horizon for the thread and the three windows. */
+.experience-horizontal-scroll { position: relative; z-index: 3; height: calc(100svh + 366vw + 320px); }
+.experience-horizontal-sticky {
+  position: sticky; top: 0; height: 100svh;
+  display: grid; grid-template-rows: 10svh minmax(0,1fr) 10svh;
+  overflow: clip; isolation: isolate;
+  background: radial-gradient(ellipse 51% 49% at 30% 50%, #2157d065, transparent),
+    radial-gradient(circle at 87px 110px,#ffd88ca6 1px,transparent 1.7px) 0 0/281px 269px;
+}
+.experience-horizontal-viewport { position: relative; min-width: 0; overflow: clip; }
+.experience-horizontal-track { position: relative; display: flex; width: 400%; height: 100%; }
+.experience-journey-line { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.experience-journey-line-path {
+  fill: none; stroke: url(#work-thread-gold) #ffdf99; stroke-width: 2.35;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.experience-intro-panel, .experience-slide {
+  position: relative; flex: 0 0 25%; width: 25%; height: 100%; min-width: 0;
+}
+.experience-section-label, .experience-entry-category,
+.experience-entry-period, .experience-entry-company, .experience-horizontal-footer, .experience-closing {
+  margin: 0; color: #bed7ff; text-transform: uppercase;
+  font: 600 clamp(10px,.75vw,13px)/1.55 var(--sans); letter-spacing: .16em;
+}
+.experience-section-label, .experience-entry-category {
+  display: flex; align-items: center; gap: clamp(13px,1.35vw,25px);
+}
+.experience-section-label { color: #c3d9ff; letter-spacing: .15em; }
+.experience-section-label span, .experience-slide-number {
+  display: grid; place-items: center; flex: none;
+  border: 1px solid #ffda8c95; border-radius: 50%;
+  width: clamp(42px,min(4vw,6.3svh),64px); aspect-ratio: 1;
+  font: 400 clamp(22px,1.9vw,36px)/1 var(--display); letter-spacing: -.04em; color: #ffdf9c;
+}
+.experience-intro-panel {
+  display: grid;
+  grid-template-columns: 49% 51%;
+  align-items: center;
+  isolation: isolate;
+}
+.experience-introduction {
+  padding-left: max(var(--gutter), 7.5vw);
+  position: relative;
+  grid-area: 1 / 1;
+  z-index: 1;
+}
+.experience-introduction h2 {
+  margin: clamp(22px,4svh,56px) 0 clamp(28px,5svh,68px);
+  font: 400 min(11.2vw,19svh,230px)/.88 var(--display);
+  letter-spacing: -.052em;
+}
+.experience-introduction h2 em {
+  display: block; color: #ffdf9e; font-weight: 400; letter-spacing: -.042em;
+}
+.experience-introduction-copy {
+  width: min(100%,43ch); text-wrap: pretty; margin: 0;
+  color: #fff3da; font: 400 clamp(14px,min(1.12vw,2.13svh),21px)/1.72 var(--sans);
+}
+.night-flight {
+  position: absolute;
+  left: 72%; top: 50%; translate: -50% -50%;
+  width: min(56vw,97svh); aspect-ratio: 900 / 720;
+  pointer-events: none;
+}
+.flight-print {
+  display: block; width: 100%; height: 100%;
+  mask-image: radial-gradient(ellipse 52% 53% at 52% 45%, black 78%, transparent 100%);
+}
+.work-airship {
+  position: absolute; width: 56%; aspect-ratio: 4 / 2.7;
+  left: 18%; top: 20%;
+}
+.airship-cutout { width: 100%; }
+.work-airship[data-world-ready] .airship-cutout { visibility: hidden; }
+.experience-slide {
+  z-index: 2; display: grid; grid-template-columns: 48% minmax(0,1fr);
+  grid-template-rows: 50% 50%; column-gap: 6%;
+  padding-inline: 4vw 6vw;
+}
+.work-window {
+  position: relative; align-self: center; justify-self: center;
+  grid-column: 1; grid-row: 1 / 3;
+  width: min(100%,73svh,790px); aspect-ratio: 500/540;
+  pointer-events: none;
+}
+.work-print { display: block; width: 100%; height: 100%; }
+.work-miniature { position: absolute; width: 65%; height: 56%; left: 17.5%; top: 27%; display: grid; align-items: center; }
+.world-stage.is-showing-work { opacity: 1; }
+.work-fallback { width: 95%; margin: auto; }
+.work-miniature[data-world-ready] .work-fallback { visibility: hidden; }
+.experience-slide-heading, .experience-slide-detail { min-width: 0; grid-column: 2; }
+.experience-slide-heading { grid-row: 1; align-self: end; padding-bottom: clamp(21px,4.3svh,55px); }
+.experience-slide-heading h3 {
+  font: 400 min(6.45vw,10.2svh,135px)/1.04 var(--display);
+  letter-spacing: -.045em; margin: clamp(18px,3svh,36px) 0; white-space: nowrap;
+}
+.experience-slide-heading h3 em { color: #ffde9b; font-weight: 400; }
+.experience-entry-company { color: #fff1cf; font-size: clamp(11px,.9vw,16px); }
+.experience-slide-detail { grid-row: 2; align-self: start; padding-top: clamp(18px,3.5svh,54px); }
+.experience-entry-period { color: #ffde9b; }
+.experience-entry-description {
+  margin: clamp(13px,2svh,30px) 0 0;
+  font: 400 clamp(14px,min(1.25vw,2.13svh),21px)/1.68 var(--sans);
+  max-width: 48ch; color: #f0f3ff; text-wrap: pretty;
+}
+.experience-entry-skills {
+  margin-top: clamp(15px,3svh,42px); display: flex; flex-wrap: wrap; gap: 7px 1.3em;
+  font: 500 clamp(11px,.84vw,15px)/1.6 var(--sans); color: #bad9ff;
+}
+.experience-entry-skills span::before { content: '•'; color: #ffda8a; margin-right: .6em; }
+.experience-horizontal-footer, .experience-closing {
+  width: calc(100% - 2 * var(--gutter)); display: flex; align-items: center; justify-content: space-between;
+  gap: 4vw; margin-inline: auto; font-size: clamp(9px,.68vw,12px); color: #b5d3ff;
+}
+.experience-progress-track { flex: 1; height: 1px; background: #c3daff50; }
+.experience-progress-track span {
+  display: block; height: 100%; transform: scaleX(0); transform-origin: left; background: #ffdc9b;
+}
+.experience-counter { width: 7em; text-align: right; font-variant-numeric: tabular-nums; color: #ffe1a6; }
+.experience-closing { width: 100%; border-top: 1px solid #bdd8ff52; padding-top: 20px; }
+.experience-closing p { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .experience-slide :is(.experience-entry-category,h3,.experience-entry-company,.experience-slide-detail) {
+    opacity: 0; transform: translateY(22px);
+    transition: opacity .44s ease, transform .65s var(--ease);
+  }
+  .experience-slide.is-active :is(.experience-entry-category,h3,.experience-entry-company,.experience-slide-detail) {
+    transform: none; opacity: 1;
+  }
+  .experience-slide.is-active h3 { transition-delay: .05s; }
+  .experience-slide.is-active .experience-entry-company { transition-delay: .1s; }
+  .experience-slide.is-active .experience-slide-detail { transition-delay: .15s; }
+}
+@media (max-width: 1040px), (max-height: 680px) {
+  .experience-section-label { font-size: 9px; letter-spacing: .11em; }
+  .experience-entry-skills { margin-top: 12px; gap: 4px 12px; }
+  .experience-entry-description { line-height: 1.52; }
+  .experience-introduction-copy { font-size: 13px; line-height: 1.55; }
+  .experience-slide-heading h3 { font-size: min(6.45vw,10svh); }
+}
+@media (max-width: 760px), (max-height: 589px), (prefers-reduced-motion: reduce) {
+  .experience-chapter.experience-reboot-chapter { padding-block: clamp(200px,28vw,360px) 64px; }
+  .experience-horizontal-scroll { height: auto; }
+  .experience-horizontal-sticky, .experience-horizontal-viewport, .experience-horizontal-track {
+    display: block; width: 100%; height: auto; position: relative; overflow: visible;
+  }
+  .experience-horizontal-topline, .experience-horizontal-footer, .experience-journey-line { display: none; }
+  .experience-intro-panel {
+    width: 100%; height: auto; padding-block: 94px 34px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .experience-introduction { display: contents; }
+  .experience-section-label { order: 1; width: min(86vw,520px); }
+  .experience-introduction h2 {
+    order: 2; width: min(86vw,520px);
+    font-size: min(21.2vw,130px); margin: 11px 0 0;
+  }
+  .night-flight { order: 3; position: relative; inset: auto; translate: none; width: min(98vw,580px); }
+  .experience-introduction-copy { order: 4; width: min(86vw,49ch); line-height: 1.65; }
+  .experience-slide {
+    display: flex; flex-direction: column; margin: 0 auto;
+    width: min(87%,660px); height: auto; padding: 36px 0 60px;
+  }
+  .experience-slide::before {
+    content: ''; width: 1px; height: 100%; position: absolute; top: 0; left: 50%;
+    background: linear-gradient(#ffe1a2,transparent 38%); z-index: -1;
+  }
+  .work-window { width: min(100%,450px); }
+  .experience-slide-heading { align-self: stretch; padding: 0; }
+  .experience-entry-category { font-size: 9px; }
+  .experience-slide-heading h3 { margin: 18px 0; font-size: min(13vw,92px); }
+  .experience-slide-detail { width: 100%; padding-top: 23px; }
+  .experience-entry-company { line-height: 1.5; }
+  .experience-entry-description { line-height: 1.67; }
+  .experience-closing { font-size: 8px; letter-spacing: .1em; }
+  .experience-closing p:last-child { text-align: right; }
+}

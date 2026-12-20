@@ -1,0 +1,7 @@
+ASSET NOTES
+
+Winter Mountains: source FBXs are in src/assets/models/winter-mountains/.
+The license, source readme and texture remain under public/models/winter-mountains/.
+tools/winterRange.js converts the models to a single binary for the browser.
+Sailor Moon artwork: loaded remotely from FreePNGimg. Attribution and CC BY-NC 4.0 note remain in SiteChrome.jsx. The image file is not bundled.
+PC 3D assets: intentionally excluded.

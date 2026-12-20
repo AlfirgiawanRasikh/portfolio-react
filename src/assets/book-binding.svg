@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+  <!-- Fixed six-percent bands centred on the original cover's 30% 35% origin. -->
+  <path d="M0 0H100V100H0Z" fill="#132773"/>
+  <defs>
+    <path id="rings" fill="none" d="M2 0a2 2 0 1 0 -4 0a2 2 0 1 0 4 0
+      M8 0a8 8 0 1 0 -16 0a8 8 0 1 0 16 0
+      M14 0a14 14 0 1 0 -28 0a14 14 0 1 0 28 0
+      M20 0a20 20 0 1 0 -40 0a20 20 0 1 0 40 0
+      M26 0a26 26 0 1 0 -52 0a26 26 0 1 0 52 0
+      M32 0a32 32 0 1 0 -64 0a32 32 0 1 0 64 0
+      M38 0a38 38 0 1 0 -76 0a38 38 0 1 0 76 0
+      M44 0a44 44 0 1 0 -88 0a44 44 0 1 0 88 0
+      M50 0a50 50 0 1 0 -100 0a50 50 0 1 0 100 0
+      M56 0a56 56 0 1 0 -112 0a56 56 0 1 0 112 0
+      M62 0a62 62 0 1 0 -124 0a62 62 0 1 0 124 0
+      M68 0a68 68 0 1 0 -136 0a68 68 0 1 0 136 0
+      M74 0a74 74 0 1 0 -148 0a74 74 0 1 0 148 0
+      M80 0a80 80 0 1 0 -160 0a80 80 0 1 0 160 0
+      M86 0a86 86 0 1 0 -172 0a86 86 0 1 0 172 0
+      M92 0a92 92 0 1 0 -184 0a92 92 0 1 0 184 0
+      M98 0a98 98 0 1 0 -196 0a98 98 0 1 0 196 0"/>
+  </defs>
+  <g transform="translate(30 35) scale(.98995 .91924)">
+    <use href="#rings" stroke="#102266" stroke-width="5"/>
+    <use href="#rings" stroke="#8d8277" stroke-width="3.6"/>
+    <use href="#rings" stroke="#dfbc91" stroke-width="2.8"/>
+    <use href="#rings" stroke="#ffdfb8" stroke-width="2"/>
+    <use href="#rings" stroke="#ffe8be" stroke-width="1"/>
+  </g>
+</svg>
