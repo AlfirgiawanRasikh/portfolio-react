@@ -142,8 +142,9 @@ export function HeroWorld() {
     };
 
     resize();
+    const interval = 1000 / (window.matchMedia('(pointer: coarse)').matches ? 30 : 60);
     const tick = (seconds) => {
-      if (seconds * 1000 - lastTime >= 1000 / 60) draw(seconds * 1000);
+      if (seconds * 1000 - lastTime >= interval - 1) draw(seconds * 1000);
     };
     let inView = false;
     const syncSky = () => {
@@ -167,7 +168,7 @@ export function HeroWorld() {
     visibility.observe(document.querySelector('.hero-extent') || root);
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
     observer?.observe(root);
-    window.addEventListener('resize', resize, { passive: true });
+    if (!observer) window.addEventListener('resize', resize, { passive: true });
 
     return () => {
       gsap.ticker.remove(tick);

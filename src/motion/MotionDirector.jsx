@@ -106,6 +106,26 @@ function enterProjects(portal) {
 }
 
 export default function MotionDirector({ caseStudy = false }) {
+  // Web fonts can rewrap several chapters after the first GSAP measurements.
+  // Observe stable layout boxes, never the animating height of the archive.
+  useLayoutEffect(() => {
+    let refreshFrame;
+    const sizes = new ResizeObserver(() => {
+      cancelAnimationFrame(refreshFrame);
+      refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    });
+    const boxes = caseStudy ? '.case-hero, .case-section' : [
+      '.hero-extent', '.home-about-stack', '.experience-horizontal-scroll',
+      '.projects-cover', '.projects-selection', '.toolkit-cover',
+      '.toolkit-groups', '.letter-inner', '.letter-paper',
+    ].join(', ');
+    document.querySelectorAll(boxes).forEach(box => sizes.observe(box));
+    return () => {
+      sizes.disconnect();
+      cancelAnimationFrame(refreshFrame);
+    };
+  }, [caseStudy]);
+
   useLayoutEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
@@ -126,11 +146,11 @@ export default function MotionDirector({ caseStudy = false }) {
     let lenis;
     let tickerCallback;
     let mutationObserver;
-    let refreshFrame;
     let pointerMoveHandler;
     let startHeroOpening;
     let scrollToTopHandler;
 
+    const touch = window.matchMedia('(pointer: coarse)').matches;
     const isDesktopPointer = window.matchMedia('(pointer: fine)').matches && window.innerWidth > 760;
 
     if (isDesktopPointer) {
@@ -264,7 +284,7 @@ export default function MotionDirector({ caseStudy = false }) {
         paused: true,
       });
       const fabric = gsap.to('.scarf-tail', {
-        rotate: -13, scaleY: .75, transformOrigin: '0% 10%', repeat: -1, yoyo: true,
+        rotate: -13, scaleY: .75, transformOrigin: '58.67% 19.6%', repeat: -1, yoyo: true,
         ease: 'sine.inOut', duration: 1.32, paused: true,
       });
       const sky = [horizonPulse, starsTwinkle, sailorFloat, fabric];
@@ -310,30 +330,17 @@ export default function MotionDirector({ caseStudy = false }) {
       // scrubbed transition is interrupted or reversed.
       const heroScrollPrompt = document.querySelector('.hero-scroll-prompt');
       if (heroScrollPrompt) {
-        const updateHeroScrollPrompt = (trigger) => {
-          const progress = gsap.utils.clamp(0, 1, trigger.progress || 0);
-          gsap.set(heroScrollPrompt, {
-            opacity: 1 - progress,
-            y: -8 * progress,
-            clipPath: `inset(0% 0% ${progress * 100}% 0%)`,
-            pointerEvents: progress > 0.98 ? 'none' : 'auto',
-          });
-        };
-
-        ScrollTrigger.create({
-          trigger: '.about-chapter',
-          start: 'top bottom',
-          end: 'top 88%',
-          scrub: 0.65,
-          invalidateOnRefresh: true,
-          onUpdate: updateHeroScrollPrompt,
-          onRefresh: updateHeroScrollPrompt,
-          onLeaveBack: () => gsap.set(heroScrollPrompt, {
-            opacity: 1,
-            y: 0,
-            clipPath: 'inset(0% 0% 0% 0%)',
-            pointerEvents: 'auto',
-          }),
+        gsap.fromTo(heroScrollPrompt, {
+          opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)',
+        }, {
+          opacity: 0, y: -8, clipPath: 'inset(0% 0% 100% 0%)',
+          ease: 'none', immediateRender: false,
+          scrollTrigger: {
+            trigger: '.about-chapter', start: 'top bottom', end: 'top 88%', scrub: true,
+            onLeave: () => { heroScrollPrompt.style.pointerEvents = 'none'; },
+            onEnterBack: () => { heroScrollPrompt.style.pointerEvents = ''; },
+            onLeaveBack: () => { heroScrollPrompt.style.pointerEvents = ''; },
+          },
         });
       }
 
@@ -379,17 +386,22 @@ export default function MotionDirector({ caseStudy = false }) {
         .to('.work-dawn', { opacity: 0, duration: .24 }, .76);
       // Measure the section in normal flow. A sticky child already pinned
       // during a viewport resize would give the wrong entrance position.
-      gsap.timeline({
+      const flight = gsap.timeline({
         scrollTrigger: { trigger: '.experience-horizontal-scroll', start: 'top 81%', end: 'top top', scrub: .18 },
         defaults: { ease: 'power2.out' },
-      })
-        .from('.flight-moon', { y: 178, opacity: .12, duration: 1.32 }, 0)
-        .from('.flight-lights', { opacity: 0, duration: .77 }, .19)
-        .from('.flight-distance', { y: 45, x: -32, opacity: 0, duration: 1.05 }, .04)
-        .from('.flight-peaks', { y: 92, opacity: 0, duration: 1 }, .09)
-        .from('.flight-valley', { y: 148, opacity: 0, duration: .94 }, .21)
-        .from('.experience-section-label, #experience-title, #experience-title em, .experience-introduction-copy',
-          { y: 38, opacity: 0, duration: .69, stagger: .11 }, .07);
+      });
+      if (touch) {
+        // Move the printed landscape as one layer, keeping the 3D airship independent.
+        flight.from('.flight-print', { y: 52, opacity: .15, duration: 1.25 }, 0);
+      } else {
+        flight.from('.flight-moon', { y: 178, opacity: .12, duration: 1.32 }, 0)
+          .from('.flight-lights', { opacity: 0, duration: .77 }, .19)
+          .from('.flight-distance', { y: 45, x: -32, opacity: 0, duration: 1.05 }, .04)
+          .from('.flight-peaks', { y: 92, opacity: 0, duration: 1 }, .09)
+          .from('.flight-valley', { y: 148, opacity: 0, duration: .94 }, .21);
+      }
+      flight.from('.experience-section-label, #experience-title, #experience-title em, .experience-introduction-copy',
+        { y: 38, opacity: 0, duration: .69, stagger: .11 }, .07);
 
       enterProjects(portal);
       const cover = document.querySelector('.toolkit-cover');
@@ -436,7 +448,9 @@ export default function MotionDirector({ caseStudy = false }) {
 
       // Keep the cover shut until it has actually entered the viewport.
       gsap.timeline({
-        scrollTrigger: { trigger: '.book-scene', start: 'center 86%', endTrigger: '#contact', end: 'bottom bottom', scrub: .44 },
+        scrollTrigger: touch
+          ? { trigger: '.book-scene', start: 'center 96%', end: 'center 60%', scrub: .28 }
+          : { trigger: '.book-scene', start: 'center 86%', endTrigger: '#contact', end: 'bottom bottom', scrub: .44 },
       })
         .from('.field-book', { xPercent: -20, yPercent: -13, rotationZ: -10, rotationX: 14, rotationY: -30, scale: .72, duration: 1, ease: 'power1.inOut' }, 0)
         .from('.leaf-left', { rotationY: 171, duration: 1, ease: 'power1.inOut' }, 0)
@@ -445,10 +459,11 @@ export default function MotionDirector({ caseStudy = false }) {
       // Staggered letter/heading reveals are linked to chapter entry.
       gsap.utils.toArray('.reveal').forEach((element) => {
         if (element.closest('.hero-section')) return;
-        gsap.fromTo(element,
-          { y: 38, autoAlpha: 0, clipPath: 'inset(0 0 14% 0)' },
-          { y: 0, autoAlpha: 1, clipPath: 'inset(0 0 0% 0)', duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: element, start: 'top 88%', toggleActions: 'play none none reverse' } },
-        );
+        const reveal = { y: 0, autoAlpha: 1, duration: touch ? .55 : .9, ease: 'power3.out',
+          scrollTrigger: { trigger: element, start: 'top 88%', toggleActions: 'play none none reverse' } };
+        if (touch) gsap.fromTo(element, { y: 20, autoAlpha: 0 }, reveal);
+        else gsap.fromTo(element, { y: 38, autoAlpha: 0, clipPath: 'inset(0 0 14% 0)' },
+          { ...reveal, clipPath: 'inset(0 0 0% 0)' });
       });
 
       // Active chapter drives a small global scene-progress signal for future layers.
@@ -463,10 +478,7 @@ export default function MotionDirector({ caseStudy = false }) {
       });
     });
 
-    refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
-
     return () => {
-      cancelAnimationFrame(refreshFrame);
       mutationObserver?.disconnect();
       document.removeEventListener('click', onAnchorClick);
       window.removeEventListener('portfolio:scroll-to-top', scrollToTopHandler);

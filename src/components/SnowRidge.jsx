@@ -21,34 +21,38 @@ export default function SnowRidge() {
           <ellipse cx="800" cy="28" rx="70" ry="4.5" fill="#162657" opacity=".48" />
         </g>
       </svg>
-      <svg className="snow-walker" viewBox="0 0 150 300">
-        <defs>
-          <pattern id="parka" width="11" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
-            <rect width="11" height="13" fill="#0d1a43" />
-            <path d="M3 1L5 4 3 6 1 4ZM8 8l1 2-1 1-1-1Z" fill="#fff0c8" />
-          </pattern>
-        </defs>
-        <g fill="#090e26">
-          <path d="M46 182L72 184 69 274 71 282 67 295H40Q36 289 49 281Z" />
-          <path d="M76 182H103L97 281Q114 288 108 295H84L79 288 81 279Z" />
-          <path d="M38 102L27 174Q24 189 31 191L41 186 48 127M103 110L110 181Q111 192 119 190L122 177 113 113" />
-          <path d="M57 64V48Q38 9 71 7Q100 5 96 41L89 63Z" />
-        </g>
-        <path fill="url(#parka)" stroke="#0b1030" strokeWidth="2" d="M57 54Q31 64 31 86L25 167 39 172 45 121Q46 162 31 206Q72 224 115 206L103 118 109 172 123 167 116 88Q115 63 91 55Z" />
-        <path fill="#080d2d" opacity=".62" d="M85 58L100 109 112 204 91 209 79 106 47 125 40 112 32 166 27 165 33 86Z" />
-        <path fill="#131331" d="M45 53Q45 27 54 19L85 22Q90 38 103 54Q83 67 45 53" />
-        <path fill="#e69539" d="M47 47Q69 56 96 47L100 59Q73 72 44 59Z" />
-        <path fill="#f8c969" d="M48 45Q70 52 95 44L98 51Q75 62 46 54Z" />
-        <path className="scarf-tail" fill="#f1ab49" d="M88 56C113 58 124 83 148 66L142 76 148 79Q129 88 110 75L92 63Z" />
-        <path fill="#102058" d="M49 28Q43 0 69 2Q94-1 96 26Z" />
-        <path fill="#284594" d="M46 24Q70 18 98 23V34Q67 30 47 37Z" />
-        <path stroke="#98a8d5" fill="none" d="M52 29L53 35M58 27L59 33M64 27V32M70 26V32M76 25V31M82 25V31M88 25V31" />
-        <path stroke="#090f27" fill="none" strokeWidth="5" d="M49 65Q54 91 52 124M95 64Q88 99 92 126" />
-        <rect x="49" y="83" width="48" height="64" rx="12" fill="#17275a" stroke="#080f30" strokeWidth="3" />
-        <path fill="#364a85" d="M53 106V96Q52 86 66 86H82Q93 86 93 97V105Q74 114 53 106" />
-        <path fill="#ffe4a1" d="M71 90L76 97 71 103 66 97Z" />
-        <path stroke="#c48b53" strokeWidth="3" d="M58 106V121M87 106V121" />
-      </svg>
+      <div className="snow-walker">
+        <svg viewBox="0 0 150 300">
+          <defs>
+            <pattern id="parka" width="11" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
+              <rect width="11" height="13" fill="#0d1a43" />
+              <path d="M3 1L5 4 3 6 1 4ZM8 8l1 2-1 1-1-1Z" fill="#fff0c8" />
+            </pattern>
+          </defs>
+          <g fill="#090e26">
+            <path d="M46 182L72 184 69 274 71 282 67 295H40Q36 289 49 281Z" />
+            <path d="M76 182H103L97 281Q114 288 108 295H84L79 288 81 279Z" />
+            <path d="M38 102L27 174Q24 189 31 191L41 186 48 127M103 110L110 181Q111 192 119 190L122 177 113 113" />
+            <path d="M57 64V48Q38 9 71 7Q100 5 96 41L89 63Z" />
+          </g>
+          <path fill="url(#parka)" stroke="#0b1030" strokeWidth="2" d="M57 54Q31 64 31 86L25 167 39 172 45 121Q46 162 31 206Q72 224 115 206L103 118 109 172 123 167 116 88Q115 63 91 55Z" />
+          <path fill="#080d2d" opacity=".62" d="M85 58L100 109 112 204 91 209 79 106 47 125 40 112 32 166 27 165 33 86Z" />
+          <path fill="#131331" d="M45 53Q45 27 54 19L85 22Q90 38 103 54Q83 67 45 53" />
+          <path fill="#e69539" d="M47 47Q69 56 96 47L100 59Q73 72 44 59Z" />
+          <path fill="#f8c969" d="M48 45Q70 52 95 44L98 51Q75 62 46 54Z" />
+          <path fill="#102058" d="M49 28Q43 0 69 2Q94-1 96 26Z" />
+          <path fill="#284594" d="M46 24Q70 18 98 23V34Q67 30 47 37Z" />
+          <path stroke="#98a8d5" fill="none" d="M52 29L53 35M58 27L59 33M64 27V32M70 26V32M76 25V31M82 25V31M88 25V31" />
+          <path stroke="#090f27" fill="none" strokeWidth="5" d="M49 65Q54 91 52 124M95 64Q88 99 92 126" />
+          <rect x="49" y="83" width="48" height="64" rx="12" fill="#17275a" stroke="#080f30" strokeWidth="3" />
+          <path fill="#364a85" d="M53 106V96Q52 86 66 86H82Q93 86 93 97V105Q74 114 53 106" />
+          <path fill="#ffe4a1" d="M71 90L76 97 71 103 66 97Z" />
+          <path stroke="#c48b53" strokeWidth="3" d="M58 106V121M87 106V121" />
+        </svg>
+        <svg className="scarf-tail" viewBox="0 0 150 300">
+          <path fill="#f1ab49" d="M88 56C113 58 124 83 148 66L142 76 148 79Q129 88 110 75L92 63Z" />
+        </svg>
+      </div>
     </div>
   );
 }

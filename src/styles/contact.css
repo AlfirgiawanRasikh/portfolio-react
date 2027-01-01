@@ -184,9 +184,9 @@
 }
 @media (max-width: 760px) {
   .letter-links { flex-direction: column; gap: 8px; }
-  .letter-email { font-size: clamp(24px,7.8vw,38px); }
+  .letter-email { font-size: min(7.8vw,38px); max-width: 100%; overflow-wrap: anywhere; }
   .letter-thanks { justify-content: center; margin: 0 0 10px; }
-  .letter-paper { min-height: 75svh; }
+  .letter-paper { min-height: 75svh; padding-top: clamp(86px, 11svh, 114px); }
   .book-scene { min-height: 42svh; }
   .field-book { width: min(77vw, 55svh); }
   .letter-footer { justify-content: center; flex-wrap: wrap; gap: 5px 15px; padding-block: 16px; }

@@ -14,7 +14,7 @@ export function setupToolkit(reducedMotion = false) {
   const frame = {};
   workFrames.set(model, frame);
   function positionTools(trigger) {
-    frame.top = trigger.start + window.innerHeight - window.scrollY;
+    frame.top = frame.origin - window.scrollY;
     frame.bottom = frame.top + frame.height;
     frame.turn = reducedMotion ? 0 : trigger.progress - .5;
     frame.arrival = reducedMotion ? 1 : Math.min(1, trigger.progress / frame.openAt);
@@ -41,9 +41,9 @@ export function setupToolkit(reducedMotion = false) {
     ScrollTrigger.create({
       trigger: model, start: 'top bottom', end: 'bottom top',
       onRefresh(trigger) {
-        const { width, height, left } = model.getBoundingClientRect();
+        const { width, height, left, top } = model.getBoundingClientRect();
         const openAt = window.innerHeight < 520 ? .36 : .44;
-        Object.assign(frame, { width, height, left, openAt });
+        Object.assign(frame, { width, height, left, openAt, origin: top + window.scrollY });
         positionTools(trigger);
       },
       onUpdate: positionTools,

@@ -41,7 +41,7 @@
 .portal-window[data-playing] .portal-pause { display: grid; }
 .portal-pause[aria-pressed="false"] path:last-child,.portal-pause[aria-pressed="true"] path:first-child { display: none; }
 @media (max-aspect-ratio: 1/1) {
-  .work-portal { --gate: min(66vw, 42svh); height: 360svh; }
+  .work-portal { --gate: min(66vw, 42svh); height: 310svh; }
 }
 @media (max-height: 510px) {
   .work-portal { --gate: min(50vw, 58svh); }
@@ -402,6 +402,7 @@
   display: grid;
   place-items: center;
   width: 46px;
+  margin-inline: 10px;
   aspect-ratio: 1;
   border-radius: 50%;
   border: 1px solid var(--rule);
@@ -477,26 +478,31 @@
 }
 
 @media (max-width: 679px), (max-width: 800px) and (min-height: 521px), (max-width: 1050px) and (max-aspect-ratio: 4/5) {
-  .projects-cover { padding: 96px 0 34px; }
+  .projects-cover { padding: clamp(85px, 11svh, 106px) 0 32px; }
   .projects-cover-main { grid-template-columns: 1fr; gap: 18px; width: min(var(--page), 520px); }
   .projects-cover-copy { text-align: center; }
   .projects-cover .project-label { justify-content: center; }
   .projects-cover h2 { font-size: min(22vw, 116px); margin-top: 12px; }
   .projects-lead { margin: 14px auto 0; max-width: 36ch; }
-  .projects-orbit { grid-area: auto; width: min(103%, 50svh, 480px); }
+  .projects-orbit { grid-area: auto; width: min(100%, 42svh, 480px); }
   .projects-contents a { padding: 11px 0; gap: 12px; font-size: clamp(20px, 5.6vw, 28px); }
 }
 
 @media (max-width: 800px) {
-  .project-spread, .projects-archive .project-spread { padding-block: clamp(70px, 14vw, 102px); }
+  .project-spread, .projects-archive .project-spread { padding-block: clamp(48px, 8svh, 88px); }
   .project-spread .project-spread-inner {
     grid-template-columns: minmax(0, 1fr);
     width: min(var(--page), 540px);
-    gap: 32px;
+    gap: clamp(22px, 3.5svh, 32px);
   }
   .project-spread { scroll-margin-top: 45px; }
   .project-number { width: 42px; }
-  .project-copy h3 { font-size: clamp(48px, 12vw, 74px); }
+  .project-copy h3 { font-size: clamp(40px, 12vw, 74px); margin-block: 17px; }
+  .project-copy p { line-height: 1.65; }
+  .project-copy { min-width: 0; }
+  .project-visual { width: min(100%, 55svh); justify-self: center; }
+  .project-spread .project-label { line-height: 1.6; }
+  .project-year { flex: none; }
   .project-stack { margin-block: 18px; }
   .projects-archive summary { flex-direction: column; align-items: flex-start; gap: 20px; }
   .projects-archive summary .project-label { width: 100%; justify-content: space-between; }

@@ -441,9 +441,12 @@ export default function WorldStage() {
 }
 
 function mountWorld(host) {
+    const touch = window.matchMedia('(pointer: coarse)').matches;
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({
+        alpha: true, antialias: true, powerPreference: touch ? 'default' : 'high-performance',
+      });
     } catch (error) {
       // Only reveal the legacy SVG landscape when WebGL truly cannot start.
       // The default state keeps it hidden, preventing a visible flash during FBX loading.
@@ -477,7 +480,9 @@ function mountWorld(host) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
     renderer.setClearColor(0x000000, 0);
-    renderer.shadowMap.enabled = true;
+    // Keep the painted atlas and directional lighting on phones without
+    // drawing the mountain range a second time into a 1024px shadow map.
+    renderer.shadowMap.enabled = !touch;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     host.appendChild(renderer.domElement);
 
@@ -524,7 +529,6 @@ function mountWorld(host) {
         anchor.group = anchor.build();
         anchor.group.visible = false;
         anchor.group.position.z = -0.25 - anchor.order * 0.025;
-        anchor.element.dataset.worldReady = 'true';
       } catch (error) {
         console.warn(`Could not create WebGL chapter scene for ${anchor.selector}.`, error);
         anchor.group = null;
@@ -761,13 +765,13 @@ function mountWorld(host) {
     const plane = !reducedMotion && letter && heroMountains?.group ? createPaperPlane() : null;
     if (plane) scene.add(plane);
 
-    // The two hero bounds depend on layout and scroll, not on camera drift.
-    let measuredScroll;
+    const heroExtent = document.querySelector('.hero-extent');
+    let aboutTop;
     let workScroll;
     let mountainBox;
     let coverProgress = 1;
     const invalidateBounds = () => {
-      measuredScroll = undefined;
+      mountainBox = null;
       workScroll = undefined;
       anchors.forEach(anchor => { anchor.box = null; });
     };
@@ -778,6 +782,7 @@ function mountWorld(host) {
       pointer.tx = (event.clientX / window.innerWidth - 0.5) * 2;
       pointer.ty = (event.clientY / window.innerHeight - 0.5) * 2;
     };
+    let bufferWidth = 0, bufferHeight = 0, bufferRatio = 0;
     const onResize = () => {
       invalidateBounds();
       const width = window.innerWidth;
@@ -789,7 +794,16 @@ function mountWorld(host) {
       camera.top = frustumHeight / 2;
       camera.bottom = -frustumHeight / 2;
       camera.updateProjectionMatrix();
-      renderer.setDrawingBufferSize(width, height, Math.min(window.devicePixelRatio || 1, width < 760 ? 1.2 : 1.65));
+      // Mobile browser bars change height during a swipe. CSS already fills
+      // the viewport, so update projection without reallocating every frame.
+      const ratio = Math.min(window.devicePixelRatio || 1, touch || width < 760 ? 1.2 : 1.65);
+      const heightChange = Math.abs(height - bufferHeight);
+      if (width !== bufferWidth || ratio !== bufferRatio || heightChange > (touch ? bufferHeight * .2 : 0)) {
+        renderer.setDrawingBufferSize(width, height, ratio);
+        bufferWidth = width;
+        bufferHeight = height;
+        bufferRatio = ratio;
+      }
       if (heroMountains) {
         const isCompact = width < 760;
         heroMountains.nominal = isCompact ? [7.2, 7.5] : [18, 7.5];
@@ -824,9 +838,13 @@ function mountWorld(host) {
         const arrivalEnd = anchor.build === buildMailbox && window.innerWidth <= 760 ? .29 : .4;
         frame.arrival = reducedMotion ? 1 : clamp(progress / arrivalEnd, 0, 1);
       }
-      if (!frame && anchor !== heroMountains && (anchor.scroll !== window.scrollY || !anchor.box)) {
-        anchor.box = anchor.element.getBoundingClientRect();
-        anchor.scroll = window.scrollY;
+      if (!frame && anchor !== heroMountains) {
+        if (!anchor.box) {
+          const { top, left, width, height } = anchor.element.getBoundingClientRect();
+          anchor.box = { origin: top + window.scrollY, left, width, height };
+        }
+        anchor.box.top = anchor.box.origin - window.scrollY;
+        anchor.box.bottom = anchor.box.top + anchor.box.height;
       }
       const archive = archiveFrames.get(anchor.element);
       if (frame && archive?.origin != null) {
@@ -966,23 +984,26 @@ function mountWorld(host) {
     const render = (time) => {
       // Use the full ticker while moving. The miniature's idle sway only
       // needs 30 updates a second, and a reduced-motion pose is static.
-      if (workOnly || reducedMotion || (rangeSettled && active.has(heroMountains))) {
+      if (workOnly || reducedMotion || (rangeSettled && active.has(heroMountains)) || (touch && !active.has(heroMountains))) {
         const still = workScroll === window.scrollY;
         const waitingForRange = active.has(heroMountains) && !rangeSettled && mountainPlacements.length;
         if (still && reducedMotion && !waitingForRange) return;
-        const idleRate = workOnly ? 30 : 60;
+        const idleRate = workOnly || touch ? 30 : 60;
         if (still && time - lastPose < 1 / idleRate - .001) return;
         workScroll = window.scrollY;
         lastPose = time;
       }
       if (active.has(heroMountains)) {
-        if (measuredScroll !== window.scrollY) {
-          measuredScroll = window.scrollY;
-          mountainBox = heroMountains.element.getBoundingClientRect();
-          if (aboutChapter) {
-            coverProgress = clamp(aboutChapter.getBoundingClientRect().top / Math.max(window.innerHeight, 1), 0, 1);
-          }
+        // The range is sticky until the paper has fully covered it. Cache
+        // the geometry so SVG animation never forces layout on every tick.
+        if (!mountainBox) {
+          const { width, height, left } = heroMountains.element.getBoundingClientRect();
+          aboutTop = aboutChapter.getBoundingClientRect().top + window.scrollY;
+          mountainBox = { width, height, left };
         }
+        mountainBox.bottom = aboutTop - (reducedMotion ? window.scrollY : 0);
+        mountainBox.top = mountainBox.bottom - mountainBox.height;
+        coverProgress = clamp((aboutTop - window.scrollY) / Math.max(window.innerHeight, 1), 0, 1);
         updateMountainReveal(time);
       }
       pointer.x = smooth(pointer.x, pointer.tx, 0.035);
@@ -1014,19 +1035,44 @@ function mountWorld(host) {
         return;
       }
       active.forEach((anchor) => updateAnchor(anchor, time, unitPerPixel));
-      if (workOnly) renderer.shadowMap.enabled = false;
+      renderer.shadowMap.enabled = !touch && !workOnly;
       renderer.render(scene, camera);
-      if (workOnly) renderer.shadowMap.enabled = true;
     };
 
     const active = new Set();
+    // On touch screens, build the next illustration in idle time. Preparing
+    // it must not hide the SVG fallback or add it to the running scene.
+    const ordered = touch && window.requestIdleCallback
+      ? anchors.filter(a => a.element).sort((a, b) =>
+        a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+      : [];
+    const pending = new Map();
+    function prepareNext(anchor) {
+      if (!ordered.length) return;
+      const next = ordered.slice(ordered.indexOf(anchor) + 1).find(item => !item.element.closest('details:not([open])'));
+      if (!next || next.group || pending.has(next)) return;
+      const task = window.requestIdleCallback(() => {
+        pending.delete(next);
+        if (next.group || document.hidden || !next.element.isConnected) return;
+        mountAnchor(next);
+        if (!next.group) return;
+        renderer.compile(next.group, camera, scene);
+        next.group.traverse(part => {
+          if (part.material?.map?.isCanvasTexture) renderer.initTexture(part.material.map);
+        });
+      });
+      pending.set(next, task);
+    }
+
     // Invisible children still cost matrix updates in Three. Cache each
     // miniature on its anchor and attach only the ones near the viewport.
     function activate(anchor) {
       if (!anchor.group) mountAnchor(anchor);
       if (!anchor.group || active.has(anchor)) return;
+      anchor.element.dataset.worldReady = 'true';
       scene.add(anchor.group);
       active.add(anchor);
+      prepareNext(anchor);
     }
     function deactivate(anchor) {
       if (!active.delete(anchor)) return;
@@ -1069,7 +1115,6 @@ function mountWorld(host) {
         // Portal objects float in empty space. No shadow pass is needed.
         renderer.shadowMap.enabled = false;
         renderer.render(scene, camera);
-        renderer.shadowMap.enabled = true;
       }, () => {
         hideFlyers();
         if (!active.size) renderer.clear();
@@ -1096,7 +1141,7 @@ function mountWorld(host) {
     };
     const visibility = new IntersectionObserver((entries) => {
       for (const entry of entries) {
-        const anchor = anchors.find((item) => item.element === entry.target);
+        const anchor = entry.target === heroExtent ? heroMountains : anchors.find(item => item.element === entry.target);
         if (entry.isIntersecting) {
           anchor.box = null;
           activate(anchor);
@@ -1105,7 +1150,10 @@ function mountWorld(host) {
       syncStage();
     }, { rootMargin: '180px 0px' });
     for (const anchor of anchors) {
-      if (anchor.element && anchor.build !== buildLaunch) visibility.observe(anchor.element);
+      // The sticky sky remains in the viewport behind the whole About chapter.
+      if (anchor.element && anchor.build !== buildLaunch) {
+        visibility.observe(anchor === heroMountains ? heroExtent : anchor.element);
+      }
     }
     // The cover is sticky during the hand-off from the portal. An ordinary
     // intersection observer would take the canvas away from the incoming keys.
@@ -1151,7 +1199,7 @@ function mountWorld(host) {
         onToggle: positionLaunch,
       });
     }
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    if (!touch && !reducedMotion) window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', syncStage);
     const covers = new MutationObserver(syncStage);
@@ -1171,6 +1219,7 @@ function mountWorld(host) {
       heroMountains?.element?.closest('.hero-world')?.classList.remove('has-winter-mountains');
       document.documentElement.classList.remove('world-stage-unavailable');
       visibility.disconnect();
+      pending.forEach(task => window.cancelIdleCallback(task));
       launchTrigger?.kill();
       if (launch.element) workFrames.delete(launch.element);
       ScrollTrigger.removeEventListener('refresh', invalidateBounds);

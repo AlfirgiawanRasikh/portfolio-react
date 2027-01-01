@@ -80,6 +80,11 @@ export function setupWork(section) {
     width = area.clientWidth;
     height = window.innerHeight;
     horizontal = getComputedStyle(sticky).position === 'sticky';
+    // Clear the desktop translation before reading the portrait coordinates.
+    if (!horizontal) {
+      shift = 0;
+      track.style.transform = '';
+    }
     if (horizontal && !lengths.length) {
       for (const leg of section.querySelectorAll('.experience-leg')) {
         lengths.push(leg.getTotalLength());
@@ -97,10 +102,6 @@ export function setupWork(section) {
       frame.width = box.width;
       frame.height = box.height;
     }
-    if (!horizontal) {
-      shift = 0;
-      track.style.transform = '';
-    }
     update();
   }
 
@@ -108,14 +109,8 @@ export function setupWork(section) {
     trigger: area, start: 'top bottom', end: 'bottom top',
     onRefresh: measure, onUpdate: update,
   });
-  // Late font loads can change the preceding chapter's height, especially
-  // on a phone. Refresh the cached page origin only on layout changes.
-  const sizes = new ResizeObserver(() => trigger.refresh());
-  sizes.observe(sticky);
-  if (section.previousElementSibling) sizes.observe(section.previousElementSibling);
   reduced.addEventListener('change', measure);
   return () => {
-    sizes.disconnect();
     trigger.kill();
     reduced.removeEventListener('change', measure);
     chapters.forEach(({ art }) => workFrames.delete(art));
