@@ -307,20 +307,24 @@ export default function MotionDirector({ caseStudy = false }) {
       heroScroll
         .to('.hero-horizon-glow', { scale: 1.34, y: -28, autoAlpha: 0.92, ease: 'none' }, 0);
 
-      gsap.to('.snow-ridge', {
-        y: () => -window.innerHeight * .68, scale: 1.17, ease: 'none',
-        scrollTrigger: { trigger: '#about', start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true },
-      });
-
-      // About moves one viewport during this transition. Clip only the
-      // foreground. The title clears the paper before the two meet.
-      gsap.timeline({
-        scrollTrigger: { trigger: '#about', start: 'top bottom', end: 'top top', scrub: true },
+      // Browser chrome can make the viewport taller than 100svh. Start
+      // from the actual top of Home so the ridge is intact at scroll 0.
+      const extent = document.querySelector('.hero-extent');
+      const departure = gsap.timeline({
+        scrollTrigger: { trigger: extent, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
         defaults: { ease: 'none' },
-      })
-        .fromTo('.hero-overlay-layer', { clipPath: 'inset(0 0 0% 0)' },
-          { clipPath: 'inset(0 0 100% 0)', duration: 1 }, 0)
-        .to('.hero-copy', { yPercent: -545, duration: 1 }, 0)
+      });
+      if (touch) {
+        departure.to('.hero-mountain-anchor', { y: () => -.29 * extent.offsetHeight, duration: 1 }, 0);
+      } else {
+        departure.fromTo('.hero-overlay-layer', { clipPath: 'inset(0 0 0% 0)' },
+          { clipPath: 'inset(0 0 100% 0)', duration: 1 }, 0);
+      }
+      // Touch scroll moves the whole foreground. Give 32% back for parallax.
+      departure
+        .fromTo('.snow-ridge', { y: 0, scale: 1 },
+          { y: () => extent.offsetHeight * (touch ? .32 : -.68), scale: 1.17, duration: 1, immediateRender: false }, 0)
+        .to('.hero-copy', { yPercent: touch ? -195 : -545, duration: 1 }, 0)
         .to('.hero-title, .hero-eyebrow', { opacity: 0, duration: .39 }, 0);
 
       // The About chapter physically covers the Scroll to Explore prompt.
@@ -331,12 +335,12 @@ export default function MotionDirector({ caseStudy = false }) {
       const heroScrollPrompt = document.querySelector('.hero-scroll-prompt');
       if (heroScrollPrompt) {
         gsap.fromTo(heroScrollPrompt, {
-          opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)',
+          opacity: 1, y: 0,
         }, {
-          opacity: 0, y: -8, clipPath: 'inset(0% 0% 100% 0%)',
+          opacity: 0, y: -8,
           ease: 'none', immediateRender: false,
           scrollTrigger: {
-            trigger: '.about-chapter', start: 'top bottom', end: 'top 88%', scrub: true,
+            trigger: extent, start: 'top top', end: '12% top', scrub: true,
             onLeave: () => { heroScrollPrompt.style.pointerEvents = 'none'; },
             onEnterBack: () => { heroScrollPrompt.style.pointerEvents = ''; },
             onLeaveBack: () => { heroScrollPrompt.style.pointerEvents = ''; },
@@ -405,15 +409,19 @@ export default function MotionDirector({ caseStudy = false }) {
 
       enterProjects(portal);
       const cover = document.querySelector('.toolkit-cover');
-      gsap.timeline({
+      const toolkit = gsap.timeline({
         scrollTrigger: { trigger: '#capabilities', start: 'top 78%', end: 'top 6%', scrub: .23 },
         defaults: { ease: 'power3.out', duration: .8 },
-      })
-        .from('.toolkit-sun', { rotation: -30, scale: .43, opacity: 0, duration: 1.12 }, 0)
-        .from('.toolkit-trail', { rotation: -20, scale: .81, opacity: 0, duration: 1.32 }, .14)
-        .from(cover.querySelectorAll('.toolkit-chapter, h2 > *, .toolkit-lead, .toolkit-explore'), {
-          y: 32, opacity: 0, stagger: .09,
-        }, .08);
+      });
+      if (touch) {
+        toolkit.from('.toolkit-chart', { rotation: -22, scale: .63, opacity: 0, duration: 1.3 }, 0);
+      } else {
+        toolkit.from('.toolkit-sun', { rotation: -30, scale: .43, opacity: 0, duration: 1.12 }, 0)
+          .from('.toolkit-trail', { rotation: -20, scale: .81, opacity: 0, duration: 1.32 }, .14);
+      }
+      toolkit.from(cover.querySelectorAll('.toolkit-chapter, h2 > *, .toolkit-lead, .toolkit-explore'), {
+        y: 32, opacity: 0, stagger: .09,
+      }, .08);
 
       gsap.fromTo('.letter-skyline', { scaleY: 2.2 }, {
         scaleY: .52, ease: 'none',
@@ -464,17 +472,6 @@ export default function MotionDirector({ caseStudy = false }) {
         if (touch) gsap.fromTo(element, { y: 20, autoAlpha: 0 }, reveal);
         else gsap.fromTo(element, { y: 38, autoAlpha: 0, clipPath: 'inset(0 0 14% 0)' },
           { ...reveal, clipPath: 'inset(0 0 0% 0)' });
-      });
-
-      // Active chapter drives a small global scene-progress signal for future layers.
-      gsap.utils.toArray('.chapter, .closing-chapter').forEach((chapter, index) => {
-        ScrollTrigger.create({
-          trigger: chapter,
-          start: 'top 70%',
-          end: 'bottom 30%',
-          onEnter: () => document.documentElement.style.setProperty('--active-chapter', String(index)),
-          onEnterBack: () => document.documentElement.style.setProperty('--active-chapter', String(index)),
-        });
       });
     });
 

@@ -96,14 +96,14 @@ function buildPlanet(parent, { mesh, torus }) {
 export function buildLaunch() {
   const tools = workshop();
   const { mesh } = tools;
-  const globe = new THREE.SphereGeometry(1,32,22);
+  const globe = tools.compact ? new THREE.SphereGeometry(1,20,12) : new THREE.SphereGeometry(1,32,22);
   function ball(parent,color,x,y,z,w,h=w,d=w) {
     const part = mesh(parent,globe,color,x,y,z);
     part.scale.set(w,h,d);
     return part;
   }
   function torus(parent,color,x,y,z,radius,width) {
-    return mesh(parent,new THREE.TorusGeometry(radius,width,10,80),color,x,y,z);
+    return mesh(parent,new THREE.TorusGeometry(radius,width,tools.compact ? 6 : 10,tools.compact ? 44 : 80),color,x,y,z);
   }
   const scene = new THREE.Group();
   const ship = group(scene);

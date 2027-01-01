@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { workshop } from './workModels';
+import { batchFittings, workshop } from './workModels';
 
 const cream = 0xffedc9, gold = 0xffb328, honey = 0xffd16b, copper = 0xb96726;
 const blue = 0x2855bd, navy = 0x102159, ink = 0x080f2c, sky = 0x66b5ff;
@@ -17,7 +17,7 @@ function pivot(parent, x = 0, y = 0, z = 0) {
 // each exhibit so the stage can dispose of them when leaving this route.
 function parts() {
   const kit = workshop();
-  const globe = new THREE.SphereGeometry(1, 28, 18);
+  const globe = kit.compact ? new THREE.SphereGeometry(1, 20, 12) : new THREE.SphereGeometry(1, 28, 18);
   function oval(parent, color, x, y, z, w, h = w, d = w) {
     const part = kit.mesh(parent, globe, color, x, y, z);
     part.scale.set(w, h, d);
@@ -29,7 +29,7 @@ function parts() {
     return part;
   }
   function hoop(parent, color, x, y, z, r, thickness, arc = 2*Math.PI) {
-    return kit.mesh(parent, new THREE.TorusGeometry(r, thickness, 10, 56, arc), color, x, y, z);
+    return kit.mesh(parent, new THREE.TorusGeometry(r, thickness, kit.compact ? 6 : 10, kit.compact ? 36 : 56, arc), color, x, y, z);
   }
   function wire(parent, color, radius, points) {
     const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
@@ -101,6 +101,7 @@ function desk(root, { box, face, hoop, oval, wire, keycaps }) {
     oval(headset, gold, side*.716, -.196, 0, .145, .34, .269);
   }
   wire(headset, navy, .033, [[-.726,-.23,.18],[-.66,-.61,.34],[-.38,-.76,.48],[.038,-.739,.48]]);
+  batchFittings(root, monitor, headset);
   oval(headset, gold, .02, -.735, .48, .167, .074, .083);
   return (a,t) => {
     monitor.position.y = .425 + (1-a)*.58;
@@ -149,6 +150,7 @@ function server(root, { box, face, hoop, wire }) {
   face(fan, gold, 0,0,.15,.171,.087);
   for (let i=0;i<3;i++) box(root, blue, 0,1.407,-.4+i*.25,2.16,.026,.112);
   batchDetails(root);
+  batchFittings(root, ...trays, fan);
   return (a,t) => {
     trays[1].position.z = .983 + .47*(1-a);
     blades.rotation.z = t*.81;
@@ -198,6 +200,7 @@ function receiver(scene, { disk, box, mesh, oval, hoop, wire }) {
     for(let i=0;i<3;i++) box(satellite, blue, side*(.446+.19*i),0,.05,.167,.357,.03,.009);
   }
   batchDetails(satellite);
+  batchFittings(root, dish, satellite);
   const signal = pivot(satellite, 0, -.37, 0);
   for (const r of [.258,.449,.641]) {
     hoop(signal, honey, 0,0,0,r,.023,1.61).rotation.z = -2.375;

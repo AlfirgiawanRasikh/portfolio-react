@@ -29,7 +29,8 @@ function connectPortal(portal, draw, clear) {
   const marks = stage.querySelector('.return-dial-marks');
   const currents = stage.querySelectorAll('.return-current');
   const flight = { plunge: 0 };
-  const idleInterval = window.matchMedia('(pointer: coarse)').matches ? .032 : .0155;
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const idleInterval = touch ? .032 : .0155;
   let crossing;
   let phase = .046;
   let speed = 0;
@@ -68,9 +69,10 @@ function connectPortal(portal, draw, clear) {
     const dt = Math.min(delta, 50) / 1000;
     speed *= Math.exp(-dt * 3.7);
     phase = (phase + dt * (.062 + speed)) % 2;
-    // Keep the phase continuous on fast displays. Use every frame for
-    // scrolling and the click-through flight, and cap unattended redraws.
-    if (!crossing && speed < .001 && time - lastPaint < idleInterval) return;
+    // Keep the phase continuous on fast displays. The click-through flight
+    // always uses every frame, even when the unattended loop is capped.
+    const interval = speed < .001 ? idleInterval : (touch ? .0155 : 0);
+    if (!crossing && time - lastPaint < interval) return;
     lastPaint = time;
     paint(trigger);
   }

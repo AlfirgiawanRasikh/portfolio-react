@@ -75,9 +75,25 @@
   :is(.portfolio-shell,.case-page) .site-chrome { height: 62px; }
 }
 @media (pointer: coarse) {
+  /* Keep the snow and paper edges together as the iOS toolbar moves. */
+  .home-about-stack .hero-overlay-layer {
+    position: relative;
+    top: auto;
+    overflow: hidden;
+    height: 100svh;
+    margin-top: -100svh;
+  }
+  .home-about-stack .hero-mountain-anchor { z-index: 4; }
+  .hero-mountain-anchor canvas { display: block; width: 100%; height: 100%; }
+  .snow-ridge { will-change: transform; }
   .home-about-stack .hero-aurora, .home-about-stack .hero-goldfall { mix-blend-mode: normal; }
   .about-chapter .reveal { clip-path: none; will-change: auto; }
-  .home-about-stack .aurora-curtain { filter: blur(10px); mix-blend-mode: normal; }
+  .home-about-stack .aurora-curtain {
+    filter: none;
+    mix-blend-mode: normal;
+    background: repeating-linear-gradient(96deg, transparent, #49ffbb78 36px, transparent 68px);
+    mask-image: radial-gradient(ellipse closest-side, #000 12%, transparent);
+  }
   .home-about-stack .hero-horizon-glow { filter: none; }
   .home-about-stack .hero-scroll-prompt {
     background: #fff3d9f5; min-height: 44px; transition: color .25s ease;
@@ -86,6 +102,9 @@
   .chrome-index:hover:not(:focus-visible) .trg-note__background { fill: var(--cream); }
   .chrome-index:hover:not(:focus-visible) .trg-note__svg { color: #002e77; }
   .chrome-index:hover:not(:focus-visible) .trg-note__text::after { transform: scaleX(0); }
+}
+@media (max-aspect-ratio: 3/4) {
+  .snow-bank { left: -15%; width: 130%; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-about-stack .hero-overlay-layer { height: 100svh; margin-top: -100svh; }

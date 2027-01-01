@@ -450,6 +450,11 @@ html.lenis.lenis-stopped { overflow: hidden; }
   opacity: 1;
   contain: strict;
 }
+.world-stage.is-flowing {
+  position: absolute;
+  bottom: auto;
+  will-change: transform;
+}
 .world-stage canvas {
   display: block;
   width: 100%;
@@ -516,12 +521,12 @@ html.lenis.lenis-stopped { overflow: hidden; }
 }
 
 @media (max-width: 900px) {
-  .world-stage { opacity: .86; }
+  .world-stage, .hero-mountain-anchor canvas { opacity: .86; }
   .experience-world-anchor { right: 0; width: 42vw; height: 250px; opacity: .72; }
   .capabilities-world-anchor { right: -2%; width: 40vw; height: 230px; opacity: .7; }
 }
 @media (max-width: 620px) {
-  .world-stage { opacity: .7; }
+  .world-stage, .hero-mountain-anchor canvas { opacity: .7; }
   .experience-world-anchor { top: 21%; right: -8%; width: 52vw; height: 190px; opacity: .48; }
   .capabilities-world-anchor { top: 9%; right: -12%; width: 58vw; height: 200px; opacity: .42; }
   .world-stage-ready .about-illustration[data-world-ready='true'] svg,

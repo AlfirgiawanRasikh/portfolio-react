@@ -97,6 +97,7 @@ export function setupWork(section) {
     lastExit = -1;
     for (const { art, frame } of chapters) {
       const box = art.getBoundingClientRect();
+      frame.horizontal = horizontal;
       frame.x = box.left + (horizontal ? shift : 0);
       frame.y = box.top - origin.top;
       frame.width = box.width;

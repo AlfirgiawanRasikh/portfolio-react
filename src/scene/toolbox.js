@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { workshop } from './workModels';
+import { batchFittings, workshop } from './workModels';
 
 const navy = 0x0c1955, ink = 0x060e36, blue = 0x285ad3, cornflower = 0x87bbff;
 const amber = 0xf5a629, yellow = 0xffc843, brass = 0xbc6721, ivory = 0xffedc2;
@@ -103,6 +103,7 @@ export function buildToolbox() {
   spanner(left, tools);
   screwdriver(right, tools);
   terminal(screen, tools);
+  batchFittings(body, lid, right, screen);
 
   // All parts ride the existing WorldStage ticker. Keep the hinge ahead of
   // the tools so they only emerge once the lid has cleared the opening.

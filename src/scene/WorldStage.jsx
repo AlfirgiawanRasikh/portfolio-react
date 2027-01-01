@@ -766,6 +766,11 @@ function mountWorld(host) {
     if (plane) scene.add(plane);
 
     const heroExtent = document.querySelector('.hero-extent');
+    // Retain one frame of the actual 3D range after the entrance. Native
+    // compositing moves it behind the traveller while the plane stays live.
+    const skyline = touch && !reducedMotion && heroExtent ? document.createElement('canvas') : null;
+    const skylineContext = skyline?.getContext('2d');
+    let skylineBox;
     let aboutTop;
     let workScroll;
     let mountainBox;
@@ -775,7 +780,11 @@ function mountWorld(host) {
       workScroll = undefined;
       anchors.forEach(anchor => { anchor.box = null; });
     };
-    ScrollTrigger.addEventListener('refresh', invalidateBounds);
+    const onRefresh = () => {
+      invalidateBounds();
+      alignStage(window.innerWidth, window.innerHeight);
+    };
+    ScrollTrigger.addEventListener('refresh', onRefresh);
 
     const onPointerMove = (event) => {
       if (reducedMotion) return;
@@ -783,17 +792,32 @@ function mountWorld(host) {
       pointer.ty = (event.clientY / window.innerHeight - 0.5) * 2;
     };
     let bufferWidth = 0, bufferHeight = 0, bufferRatio = 0;
+    let followPage = false;
+    const active = new Set();
+    const launch = anchors.find(anchor => anchor.build === buildLaunch);
+    // A fixed canvas has to catch up with every native swipe. Let the browser
+    // move the miniatures with the document between poses. Extra space above
+    // and below the viewport keeps the edges filled during a quick flick.
+    function alignStage(width, height, resize = false) {
+      const follow = touch && active.size > 0 && !active.has(heroMountains) &&
+        !active.has(launch) && ![...active].some(a => workFrames.get(a.element)?.horizontal);
+      if (!resize && followPage === follow) return;
+      followPage = follow;
+      host.classList.toggle('is-flowing', follow);
+      host.style.height = follow ? height * 1.3 + 'px' : '';
+      if (!follow) host.style.transform = '';
+      camera.top = follow ? 6.5 : 5;
+      camera.bottom = -camera.top;
+      camera.left = -5 * width / Math.max(height, 1);
+      camera.right = -camera.left;
+      camera.updateProjectionMatrix();
+    }
     const onResize = () => {
       invalidateBounds();
       const width = window.innerWidth;
       const height = window.innerHeight;
-      const frustumHeight = 10;
       const aspect = width / Math.max(height, 1);
-      camera.left = -(frustumHeight * aspect) / 2;
-      camera.right = (frustumHeight * aspect) / 2;
-      camera.top = frustumHeight / 2;
-      camera.bottom = -frustumHeight / 2;
-      camera.updateProjectionMatrix();
+      alignStage(width, height, true);
       // Mobile browser bars change height during a swipe. CSS already fills
       // the viewport, so update projection without reallocating every frame.
       const ratio = Math.min(window.devicePixelRatio || 1, touch || width < 760 ? 1.2 : 1.65);
@@ -805,10 +829,10 @@ function mountWorld(host) {
         bufferRatio = ratio;
       }
       if (heroMountains) {
-        const isCompact = width < 760;
+        const isCompact = width < 760 && width < height;
         heroMountains.nominal = isCompact ? [7.2, 7.5] : [18, 7.5];
         const mountainRange = heroMountains.group?.userData.mountainRange;
-        if (mountainRange) mountainRange.scale.x = isCompact ? 0.4 : 1;
+        if (mountainRange) mountainRange.scale.x = isCompact ? .48 : Math.max(1, aspect / 1.86);
       }
     };
 
@@ -855,7 +879,8 @@ function mountWorld(host) {
       const rect = frame ?? (anchor === heroMountains ? mountainBox : anchor.box);
       const width = window.innerWidth;
       const height = window.innerHeight;
-      const intersects = rect.bottom > -height * 0.18 && rect.top < height * 1.18 &&
+      const margin = height * (touch ? .045 : .18);
+      const intersects = rect.bottom > -margin && rect.top < height + margin &&
         (!frame || (rect.left < width && rect.left + rect.width > 0));
       if (!intersects) {
         anchor.group.visible = false;
@@ -891,6 +916,10 @@ function mountWorld(host) {
       anchor.currentScale = smooth(anchor.currentScale || scale, scale, 0.085);
       anchor.group.position.copy(anchor.current);
       anchor.group.scale.setScalar(anchor.currentScale);
+      // Keep the mountain feet below the ridge even on tall, narrow screens.
+      if (anchor === heroMountains && (touch || width < height)) {
+        anchor.group.scale.y = scaleY * anchor.fit;
+      }
       anchor.group.visible = true;
 
       const localProgress = clamp((height - rect.top) / (height + rect.height), 0, 1);
@@ -973,17 +1002,33 @@ function mountWorld(host) {
       });
       if (mountainPlacements.length && mountainPlacements.every(p => p.userData.reveal.startTime === null)) {
         rangeSettled = true;
+        if (skylineContext) return;
         mergeTask = window.requestIdleCallback
           ? window.requestIdleCallback(batchRange, { timeout: 1500 })
           : window.setTimeout(batchRange, 100);
       }
     };
 
+    function retainSkyline() {
+      const source = renderer.domElement;
+      const cropHeight = Math.round(source.height * mountainBox.height / window.innerHeight);
+      skyline.width = source.width;
+      skyline.height = cropHeight;
+      skylineContext.drawImage(source, 0, source.height - cropHeight, source.width, cropHeight,
+        0, 0, source.width, cropHeight);
+      skylineBox = mountainBox;
+      heroMountains.element.appendChild(skyline);
+    }
+
     let workOnly = false;
+    let clearedSky = false;
     let lastPose = 0;
     const render = (time) => {
-      // Use the full ticker while moving. The miniature's idle sway only
-      // needs 30 updates a second, and a reduced-motion pose is static.
+      // In document space, only the miniature's pose needs a redraw.
+      // Recenter immediately for large jumps, including index navigation.
+      if (followPage && workScroll !== undefined &&
+          Math.abs(window.scrollY - workScroll) < window.innerHeight * .12 &&
+          time - lastPose < .032) return;
       if (workOnly || reducedMotion || (rangeSettled && active.has(heroMountains)) || (touch && !active.has(heroMountains))) {
         const still = workScroll === window.scrollY;
         const waitingForRange = active.has(heroMountains) && !rangeSettled && mountainPlacements.length;
@@ -993,17 +1038,21 @@ function mountWorld(host) {
         workScroll = window.scrollY;
         lastPose = time;
       }
+      if (followPage) {
+        host.style.transform = 'translate3d(0,' + (window.scrollY - .15 * window.innerHeight) + 'px,0)';
+      }
       if (active.has(heroMountains)) {
         // The range is sticky until the paper has fully covered it. Cache
         // the geometry so SVG animation never forces layout on every tick.
         if (!mountainBox) {
           const { width, height, left } = heroMountains.element.getBoundingClientRect();
           aboutTop = aboutChapter.getBoundingClientRect().top + window.scrollY;
+          if (skylineBox && (skylineBox.width !== width || skylineBox.height !== height)) skyline.remove();
           mountainBox = { width, height, left };
         }
         mountainBox.bottom = aboutTop - (reducedMotion ? window.scrollY : 0);
         mountainBox.top = mountainBox.bottom - mountainBox.height;
-        coverProgress = clamp((aboutTop - window.scrollY) / Math.max(window.innerHeight, 1), 0, 1);
+        coverProgress = clamp(1 - window.scrollY / aboutTop, 0, 1);
         updateMountainReveal(time);
       }
       pointer.x = smooth(pointer.x, pointer.tx, 0.035);
@@ -1020,7 +1069,7 @@ function mountWorld(host) {
         if (plane) flyOverMountains(plane, time - flightStart, 1 - coverProgress, window.innerWidth, window.innerHeight);
         if (heroMountains.group && !reducedMotion) heroMountains.offset[1] = (1 - coverProgress) * 2.9;
         const frustumHeight = 10;
-        const coverPlaneY = camera.position.y + (0.5 - coverProgress) * frustumHeight;
+        const coverPlaneY = camera.position.y + (.5 - (aboutTop - window.scrollY) / window.innerHeight) * frustumHeight;
         mountainCoverPlane.constant = -coverPlaneY;
       } else {
         if (plane) plane.visible = false;
@@ -1029,20 +1078,34 @@ function mountWorld(host) {
         mountainCoverPlane.constant = 100;
       }
 
-      if (!coverProgress && active.size === 1 && active.has(heroMountains)) {
-        if (heroMountains.group.visible) renderer.clear();
-        heroMountains.group.visible = false;
-        return;
+      if (active.size === 1 && active.has(heroMountains)) {
+        if (!coverProgress || (skyline?.isConnected && !plane?.visible)) {
+          if (!clearedSky) renderer.clear();
+          clearedSky = true;
+          heroMountains.group.visible = false;
+          return;
+        }
+        if (skylineContext && !skyline.isConnected && rangeSettled && window.scrollY <= 0 && aboutTop <= window.innerHeight + 1) {
+          updateAnchor(heroMountains, time, unitPerPixel);
+          const flying = plane?.visible;
+          if (plane) plane.visible = false;
+          renderer.render(scene, camera);
+          retainSkyline();
+          if (plane) plane.visible = flying;
+        }
       }
-      active.forEach((anchor) => updateAnchor(anchor, time, unitPerPixel));
+      clearedSky = false;
+      active.forEach((anchor) => {
+        if (anchor === heroMountains && skyline?.isConnected) anchor.group.visible = false;
+        else updateAnchor(anchor, time, unitPerPixel);
+      });
       renderer.shadowMap.enabled = !touch && !workOnly;
       renderer.render(scene, camera);
     };
 
-    const active = new Set();
     // On touch screens, build the next illustration in idle time. Preparing
     // it must not hide the SVG fallback or add it to the running scene.
-    const ordered = touch && window.requestIdleCallback
+    const ordered = touch
       ? anchors.filter(a => a.element).sort((a, b) =>
         a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
       : [];
@@ -1051,7 +1114,7 @@ function mountWorld(host) {
       if (!ordered.length) return;
       const next = ordered.slice(ordered.indexOf(anchor) + 1).find(item => !item.element.closest('details:not([open])'));
       if (!next || next.group || pending.has(next)) return;
-      const task = window.requestIdleCallback(() => {
+      const prepare = () => {
         pending.delete(next);
         if (next.group || document.hidden || !next.element.isConnected) return;
         mountAnchor(next);
@@ -1060,7 +1123,13 @@ function mountWorld(host) {
         next.group.traverse(part => {
           if (part.material?.map?.isCanvasTexture) renderer.initTexture(part.material.map);
         });
-      });
+        // The balance and airship enter in quick succession. Warm their
+        // different shaders in separate idle slots during the opening.
+        if (anchor === heroMountains && next.build === buildBalance) prepareNext(next);
+      };
+      // Some mobile browsers don't expose requestIdleCallback. Spread model
+      // creation over the preceding chapter instead of the first visible frame.
+      const task = window.requestIdleCallback ? window.requestIdleCallback(prepare) : window.setTimeout(prepare, 350);
       pending.set(next, task);
     }
 
@@ -1121,6 +1190,7 @@ function mountWorld(host) {
       });
     }
     const syncStage = () => {
+      alignStage(window.innerWidth, window.innerHeight);
       workOnly = active.size > 0 && [...active].every(anchor => anchor.group.userData.arrange);
       workScroll = undefined;
       host.classList.toggle('is-showing-work', [...active].some(anchor => anchor.group.userData.arrange));
@@ -1157,7 +1227,6 @@ function mountWorld(host) {
     }
     // The cover is sticky during the hand-off from the portal. An ordinary
     // intersection observer would take the canvas away from the incoming keys.
-    const launch = anchors.find(anchor => anchor.build === buildLaunch);
     let launchTrigger;
     if (launch.element && portal) {
       const orbit = launch.element;
@@ -1209,6 +1278,7 @@ function mountWorld(host) {
 
     return () => {
       winterLoadCancelled = true;
+      skyline?.remove();
       winterRequest.abort();
       covers.disconnect();
       if (mergeTask !== undefined) {
@@ -1219,10 +1289,13 @@ function mountWorld(host) {
       heroMountains?.element?.closest('.hero-world')?.classList.remove('has-winter-mountains');
       document.documentElement.classList.remove('world-stage-unavailable');
       visibility.disconnect();
-      pending.forEach(task => window.cancelIdleCallback(task));
+      pending.forEach(task => {
+        if (window.requestIdleCallback) window.cancelIdleCallback(task);
+        else window.clearTimeout(task);
+      });
       launchTrigger?.kill();
       if (launch.element) workFrames.delete(launch.element);
-      ScrollTrigger.removeEventListener('refresh', invalidateBounds);
+      ScrollTrigger.removeEventListener('refresh', onRefresh);
       passage?.kill();
       gsap.ticker.remove(render);
       window.removeEventListener('pointermove', onPointerMove);

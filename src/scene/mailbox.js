@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { workshop } from './workModels';
+import { batchFittings, workshop } from './workModels';
 import { starPoints } from '../components/star';
 
 const blue = 0x275add, navy = 0x102563, dark = 0x070e38;
@@ -18,7 +18,7 @@ function arch(radius, bottom) {
 
 export function buildMailbox() {
   const stage = new THREE.Group();
-  const { box, disk, mesh } = workshop();
+  const { box, disk, mesh, compact } = workshop();
   const joint = (parent, x, y, z) => {
     const part = new THREE.Group();
     part.position.set(x,y,z);
@@ -27,7 +27,7 @@ export function buildMailbox() {
   };
   function cast(parent, shape, color, z, depth, bevel = .016) {
     return mesh(parent, new THREE.ExtrudeGeometry(shape, {
-      depth, curveSegments: 28, bevelSegments: 3, bevelSize: bevel, bevelThickness: bevel,
+      depth, curveSegments: compact ? 16 : 28, bevelSegments: compact ? 2 : 3, bevelSize: bevel, bevelThickness: bevel,
     }), color, 0, 0, z);
   }
   const star = new THREE.Shape(starPoints.map(([x,y]) => new THREE.Vector2(x,y)));
@@ -99,6 +99,7 @@ export function buildMailbox() {
   const seal = cast(letter,star,gold,.183,.05);
   seal.scale.set(.116,.116,.2);
   seal.position.y=-.087;
+  batchFittings(body, badge, flag, lid, letter);
 
   stage.userData.arrange = ({arrival,turn},time,pointer) => {
     const enter = THREE.MathUtils.smoothstep(arrival,0,1);

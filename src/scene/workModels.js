@@ -1,10 +1,40 @@
 import { starPoints } from '../components/star';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// Batch only the fixed fittings of a single moving part. Keep the pivot,
+// independently animated children, printed faces and metallic details intact.
+export function batchFittings(...parents) {
+  if (!window.matchMedia('(pointer: coarse)').matches) return;
+  for (const parent of parents) {
+    const pieces = parent.children.filter(part =>
+      part.isMesh && !part.isInstancedMesh && !part.children.length &&
+      part.material.metalness === .04 && !part.material.transparent &&
+      part.material.side === THREE.FrontSide && !part.material.map);
+    if (pieces.length < 4) continue;
+    const geometry = mergeGeometries(pieces.map(part => {
+      part.updateMatrix();
+      const shape = part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone();
+      shape.applyMatrix4(part.matrix);
+      shape.deleteAttribute('uv');
+      const rgb = new Float32Array(shape.attributes.position.count * 3);
+      for (let i = 0; i < rgb.length; i += 3) part.material.color.toArray(rgb, i);
+      return shape.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+    }));
+    if (!geometry) continue;
+    const paint = pieces[0].material.clone();
+    paint.color.set(0xffffff);
+    paint.vertexColors = true;
+    parent.remove(...pieces);
+    parent.add(new THREE.Mesh(geometry, paint));
+  }
+}
 
 // Coordinates are local to each little stage. One unit is roughly a quarter
 // of the window. Repeated pieces (keys, ribs, stripes) share their geometry.
 export function workshop() {
+  const compact = window.matchMedia('(pointer: coarse)').matches;
   const geometries = new Map();
   const materials = new Map();
   function mesh(parent, geometry, color, x, y, z) {
@@ -19,13 +49,13 @@ export function workshop() {
   function box(parent, color, x, y, z, w, h, d, r = .035) {
     const key = [w,h,d,r].join('/');
     if (!geometries.has(key)) geometries.set(key, r
-      ? new RoundedBoxGeometry(w, h, d, 2, r)
+      ? new RoundedBoxGeometry(w, h, d, compact ? 1 : 2, r)
       : new THREE.BoxGeometry(w, h, d));
     return mesh(parent, geometries.get(key), color, x, y, z);
   }
   function disk(parent, color, x, y, z, r, height) {
     const key = [r,height].join('/');
-    if (!geometries.has(key)) geometries.set(key, new THREE.CylinderGeometry(r,r,height,48));
+    if (!geometries.has(key)) geometries.set(key, new THREE.CylinderGeometry(r,r,height,compact ? 24 : 48));
     return mesh(parent, geometries.get(key), color, x, y, z);
   }
   function keycaps(parent, x, y, z, pitch, depth) {
@@ -44,7 +74,7 @@ export function workshop() {
     }
     parent.add(keys);
   }
-  return { box, disk, mesh, keycaps };
+  return { box, disk, mesh, keycaps, compact };
 }
 const gold = 0xf5a629, honey = 0xffcc57, cream = 0xffedc2, shade = 0xc99761;
 const blue = 0x224db9, ink = 0x101b58, dark = 0x080e31, sky = 0x80bdfb;
@@ -167,6 +197,7 @@ function computer(root, tools) {
   const keyboard = box(root,shade,0,-1.24,1.48,2.68,.14,.89,.06);
   box(keyboard,cream,0,.078,0,2.66,.095,.88);
   tools.keycaps(keyboard,0,.161,0,.226,.236);
+  batchFittings(root, monitor);
   return (a, turn, t) => {
     monitor.position.y = (1-ease((a-.24)*1.35))*1.08;
     keyboard.position.z = 1.48 + (1-ease(a*1.3))*.85;
@@ -209,6 +240,7 @@ function storefront(root, tools) {
   box(parcel,cream,0,0,0,.121,.617,.66);
   box(parcel,ink,0,.046,0,.66,.061,.65);
   disk(parcel, cream,0,.317,0,.11,.04);
+  batchFittings(root, tent, sign);
   return (a, turn, t) => {
     root.rotation.set(.22, -.35 - turn*.89 + .065*Math.sin(t), .015);
     tent.position.y = (1-ease((a-.18)*1.3)) * .95;
@@ -241,6 +273,7 @@ function laptop(root, tools) {
     box(layer,cream,0,0,.52,.17,.041,.036);
     return layer;
   });
+  batchFittings(root, lid);
   return (a, turn, t) => {
     root.rotation.set(.30,.35-turn*.86+Math.sin(t)*.05,-.024);
     lid.rotation.x = -.13 + 1.46*(1-ease((a-.16)*1.37));
